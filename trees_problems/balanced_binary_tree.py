@@ -1,0 +1,23 @@
+# Problem: Balanced Binary Tree
+#
+# Bottom-Up Validation
+#
+# Meaning:
+# return height if balanced
+# return -1 if unbalanced
+
+class Solution:
+    def isBalanced(self, root):
+        def dfs(node):
+            if not node:
+                return 0
+            l = dfs(node.left)
+            if l == -1:
+                return -1
+            r = dfs(node.right)
+            if r == -1:
+                return -1
+            if abs(l - r) > 1:
+                return -1
+            return 1 + max(l, r)
+        return dfs(root) != -1

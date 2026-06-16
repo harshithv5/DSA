@@ -1,0 +1,100 @@
+from typing import List, Tuple, Dict
+
+
+class Solution:
+
+    def train_bpe(
+        self,
+        corpus: List[List[str]],
+        num_merges: int
+    ) -> List[Tuple[str, str]]:
+
+        merges = []
+
+        for _ in range(num_merges):
+
+            pair_counts = self.count_pairs(corpus)
+
+            if not pair_counts:
+                break
+
+            best_pair = max(pair_counts, key=pair_counts.get)
+
+            merges.append(best_pair)
+
+            corpus = self.merge_pair(corpus, best_pair)
+
+        return merges
+
+    def count_pairs(
+        self,
+        corpus: List[List[str]]
+    ) -> Dict[Tuple[str, str], int]:
+
+        pair_counts = {}
+
+        for word in corpus:
+
+            for i in range(len(word) - 1):
+
+                pair = (word[i], word[i + 1])
+
+                pair_counts[pair] = pair_counts.get(pair, 0) + 1
+
+        return pair_counts
+
+    def merge_pair(
+        self,
+        corpus: List[List[str]],
+        pair: Tuple[str, str]
+    ) -> List[List[str]]:
+
+        merged_corpus = []
+
+        left, right = pair
+
+        for word in corpus:
+
+            new_word = []
+            i = 0
+
+            while i < len(word):
+
+                if (
+                    i < len(word) - 1
+                    and word[i] == left
+                    and word[i + 1] == right
+                ):
+                    new_word.append(left + right)
+                    i += 2
+
+                else:
+                    new_word.append(word[i])
+                    i += 1
+
+            merged_corpus.append(new_word)
+
+        return merged_corpus
+
+
+# ----------------------------
+# Example
+# ----------------------------
+
+corpus = [
+    list("low"),
+    list("lowest"),
+    list("lower"),
+    list("low")
+]
+
+solution = Solution()
+
+merges = solution.train_bpe(
+    corpus=corpus,
+    num_merges=5
+)
+
+print("Learned merges:")
+for merge in merges:
+    print(merge)
